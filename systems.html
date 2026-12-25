@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรายงานออนไลน์ | โรงเรียนบ้านบันนังดามา</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="logo"><img src="images/school-logo.svg" alt="โลโก้โรงเรียนบ้านบันนังดามา"></div>
+      <div>
+        <h1>โรงเรียนบ้านบันนังดามา</h1>
+        <p>ศูนย์กลางข้อมูลและระบบบริหารจัดการสารสนเทศโรงเรียน</p>
+      </div>
+    </a>
+    <a href="index.html" class="blue-btn">← กลับหน้าแรก</a>
+  </header>
+
+  <nav id="mainNav">
+    <a href="index.html">หน้าแรก</a>
+    <a href="about.html">เกี่ยวกับโรงเรียน</a>
+    <a href="people.html">บุคลากร</a>
+    <a href="students.html">ข้อมูลนักเรียน</a>
+    <a href="systems.html" class="active">ระบบรายงานออนไลน์</a>
+  </nav>
+
+  <main>
+    <div class="search-panel">
+      <div class="filter-pills" id="systemTabs">
+        <button type="button" class="filter-pill active" data-tab="projects" onclick="switchSystemTab('projects', this)">📋 ระบบการติดตามโครงการ</button>
+        <button type="button" class="filter-pill" data-tab="care" onclick="switchSystemTab('care', this)">🤝 ระบบดูแลช่วยเหลือนักเรียน</button>
+        <button type="button" class="filter-pill" data-tab="plc" onclick="switchSystemTab('plc', this)">💡 ระบบงาน PLC</button>
+        <button type="button" class="filter-pill" data-tab="accident" onclick="switchSystemTab('accident', this)">🩺 รายงานอุบัติเหตุในสถานศึกษา</button>
+        <button type="button" class="filter-pill" data-tab="qa" onclick="switchSystemTab('qa', this)">🏅 งานประกันคุณภาพ</button>
+      </div>
+      <div class="search-input-wrap" style="max-width: 280px;">
+        <input type="search" id="systemRecordSearch" placeholder="🔍 ค้นหารายการในระบบ..." oninput="renderSystemWorkspace()">
+      </div>
+    </div>
+
+    <section class="section" id="systemModuleWorkspace"></section>
+  </main>
+
+  <div id="addRecordModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="recordModalTitle">เพิ่มข้อมูล</h3>
+        <button class="close-modal" onclick="closeAddRecordModal()">×</button>
+      </div>
+      <form onsubmit="saveNewSystemRecord(event)">
+        <input type="hidden" id="recordTypeInput">
+        <input type="hidden" id="recordEditIndexInput" value="-1">
+        <div id="dynamicRecordFields"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="button" class="blue-btn" style="background: #94a3b8;" onclick="closeAddRecordModal()">ยกเลิก</button>
+          <button type="submit" class="blue-btn">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="quickProgressModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>อัปเดตความก้าวหน้าโครงการ</h3>
+        <button class="close-modal" onclick="closeQuickProgressModal()">×</button>
+      </div>
+      <form onsubmit="saveQuickProgress(event)">
+        <input type="hidden" id="qpProjectIndex">
+        <p style="margin-bottom: 1rem; font-weight: 600; color: var(--primary);" id="qpProjectName"></p>
+        <div class="form-group">
+          <label>ความก้าวหน้าการดำเนินงาน (0 - 100%)</label>
+          <div class="range-row">
+            <input type="range" id="qpRangeInput" min="0" max="100" step="5" oninput="syncQuickProgress('range', this.value)">
+            <input type="number" id="qpNumberInput" min="0" max="100" required style="width: 85px; text-align: center; font-weight: 700;" oninput="syncQuickProgress('number', this.value)">
+            <span style="font-weight: 700;">%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>สถานะการดำเนินงาน</label>
+          <select id="qpStatusSelect">
+            <option value="ยังไม่เริ่มดำเนินการ">ยังไม่เริ่มดำเนินการ</option>
+            <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+            <option value="ใกล้เสร็จสมบูรณ์">ใกล้เสร็จสมบูรณ์</option>
+            <option value="เสร็จสิ้นโครงการ">เสร็จสิ้นโครงการ</option>
+            <option value="ชะลอ/ปรับแผน">ชะลอ/ปรับแผน</option>
+          </select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="button" class="blue-btn" style="background: #94a3b8;" onclick="closeQuickProgressModal()">ยกเลิก</button>
+          <button type="submit" class="blue-btn">บันทึกความก้าวหน้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 โรงเรียนบ้านบันนังดามา | School Information Center</p>
+  </footer>
+
+  <div id="notice" class="notice" onclick="this.classList.remove('show')"></div>
+  <script src="script.js"></script>
+</body>
+</html>

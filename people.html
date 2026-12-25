@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บุคลากร | โรงเรียนบ้านบันนังดามา</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="logo"><img src="images/school-logo.svg" alt="โลโก้โรงเรียนบ้านบันนังดามา"></div>
+      <div>
+        <h1>โรงเรียนบ้านบันนังดามา</h1>
+        <p>ทำเนียบผู้บริหาร คณะครู และบุคลากรทางการศึกษา (30 ท่าน)</p>
+      </div>
+    </a>
+    <a href="index.html" class="blue-btn">← กลับหน้าแรก</a>
+  </header>
+
+  <nav id="mainNav">
+    <a href="index.html">หน้าแรก</a>
+    <a href="about.html">เกี่ยวกับโรงเรียน</a>
+    <a href="people.html" class="active">บุคลากร</a>
+    <a href="students.html">ข้อมูลนักเรียน</a>
+    <a href="systems.html">ระบบรายงานออนไลน์</a>
+  </nav>
+
+  <main>
+    <div class="search-panel">
+      <div class="search-input-wrap">
+        <input type="search" id="staffSearchInput" placeholder="🔍 ค้นหาชื่อบุคลากร ลำดับที่ ตำแหน่ง หรือฝ่ายงาน..." oninput="filterStaffCards()">
+      </div>
+      <div class="filter-pills">
+        <button type="button" class="filter-pill" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;" onclick="resetStaffDirectory()">รีเซ็ตข้อมูลบุคลากร</button>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">ADMINISTRATION & STAFF (30 TEACHERS)</span>
+          <h2>ผู้บริหารและคณะครูโรงเรียนบ้านบันนังดามา</h2>
+        </div>
+        <span class="status">ทั้งหมด 30 ช่องครู</span>
+      </div>
+
+      <div class="staff-card director searchable-staff">
+        <div class="staff-avatar">👨‍💼</div>
+        <h3>ผู้อำนวยการโรงเรียน</h3>
+        <p style="color: var(--primary); font-weight: 600;">ผู้บริหารสถานศึกษา</p>
+        <small style="color: var(--text-muted);">โรงเรียนบ้านบันนังดามา</small>
+      </div>
+
+      <div class="staff-grid" id="teachers30Grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal แก้ไขข้อมูล ตำแหน่ง และลิงก์ Google Site ของครูแต่ละท่าน -->
+  <div id="teacherLinkModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✏️ แก้ไขข้อมูลและลิงก์: <span id="teacherLinkModalTitle" style="color: var(--primary);"></span></h3>
+        <button class="close-modal" onclick="closeTeacherLinkModal()">×</button>
+      </div>
+      <form onsubmit="saveTeacherSiteLink(event)">
+        <input type="hidden" id="teacherLinkIndex">
+        <div class="form-group">
+          <label>ชื่อ-สกุล</label>
+          <input type="text" id="teacherNameInput" placeholder="เช่น นายสมชาย ใจดี" required>
+        </div>
+        <div class="form-group">
+          <label>ตำแหน่ง / หน้าที่รับผิดชอบ</label>
+          <input type="text" id="teacherRoleInput" list="teacherRoleSuggestions" placeholder="เช่น ครู ชำนาญการพิเศษ / ครูผู้ช่วย / พนักงานราชการ" required>
+          <datalist id="teacherRoleSuggestions">
+            <option value="ครู ชำนาญการพิเศษ">
+            <option value="ครู ชำนาญการ">
+            <option value="ครู คศ.1">
+            <option value="ครูผู้ช่วย">
+            <option value="พนักงานราชการ">
+            <option value="ครูอัตราจ้าง">
+            <option value="เจ้าหน้าที่ธุรการ">
+            <option value="นักการภารโรง">
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>ลิงก์ Google Site ประจำตัว (ถ้ามี)</label>
+          <input type="url" id="teacherSiteUrlInput" placeholder="https://sites.google.com/...">
+          <small style="color: var(--text-muted); display: block; margin-top: 0.35rem;">
+            เมื่อบันทึกลิงก์แล้ว ปุ่ม "เปิด Google Site →" ในกรอบจะเปิดหน้าเว็บของครูท่านนั้นทันที
+          </small>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="button" class="blue-btn" style="background: #94a3b8;" onclick="closeTeacherLinkModal()">ยกเลิก</button>
+          <button type="submit" class="blue-btn">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขภาพของครูแต่ละท่าน -->
+  <div id="teacherImageModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🖼️ แก้ไขภาพ: <span id="teacherImgModalTitle" style="color: var(--primary);"></span></h3>
+        <button class="close-modal" onclick="closeTeacherImageModal()">×</button>
+      </div>
+      <form onsubmit="saveTeacherImage(event)">
+        <input type="hidden" id="teacherImgIndex">
+        <div style="text-align: center; margin-bottom: 1rem;">
+          <div class="staff-avatar" id="teacherImgPreviewBox" style="width: 110px; height: 110px; font-size: 2.75rem;">👩‍🏫</div>
+        </div>
+        <div class="form-group">
+          <label>อัปโหลดไฟล์รูปภาพจากเครื่อง (JPG / PNG / WEBP)</label>
+          <input type="file" id="teacherImgFileInput" accept="image/*" onchange="handleTeacherFileUpload(event)">
+        </div>
+        <div class="form-group">
+          <label>หรือวางลิงก์รูปภาพ (URL)</label>
+          <input type="url" id="teacherImgUrlInput" placeholder="https://..." oninput="previewTeacherImageUrl(this.value)">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.25rem; flex-wrap:wrap;">
+          <button type="button" class="mini-danger-btn" onclick="clearTeacherImage()">ลบรูปภาพ (กลับเป็นไอคอนเริ่มต้น)</button>
+          <div style="display: flex; gap: 0.75rem;">
+            <button type="button" class="blue-btn" style="background: #94a3b8;" onclick="closeTeacherImageModal()">ยกเลิก</button>
+            <button type="submit" class="blue-btn">บันทึกภาพ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 โรงเรียนบ้านบันนังดามา | School Information Center</p>
+  </footer>
+
+  <div id="notice" class="notice" onclick="this.classList.remove('show')"></div>
+  <script src="script.js"></script>
+</body>
+</html>

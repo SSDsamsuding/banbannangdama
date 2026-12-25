@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กิจกรรมโรงเรียน | โรงเรียนบ้านบันนังดามา</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-news-category="activity">
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="logo"><img src="images/school-logo.svg" alt="โลโก้โรงเรียนบ้านบันนังดามา"></div>
+      <div>
+        <h1>โรงเรียนบ้านบันนังดามา</h1>
+        <p>ประมวลภาพกิจกรรมและโครงการพัฒนาผู้เรียน</p>
+      </div>
+    </a>
+    <a href="index.html" class="blue-btn">← กลับหน้าแรก</a>
+  </header>
+  <main>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">SCHOOL GALLERY</span>
+          <h2>📸 กิจกรรมโรงเรียนบ้านบันนังดามา</h2>
+        </div>
+        <button type="button" class="blue-btn" onclick="openNewsModal('activity', -1)">+ เพิ่ม/แก้ไขข้อมูล</button>
+      </div>
+      <div id="newsDynamicList"></div>
+    </section>
+  </main>
+
+  <div id="newsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="newsModalTitle">+ เพิ่ม/แก้ไขข้อมูล</h3>
+        <button class="close-modal" onclick="closeNewsModal()">×</button>
+      </div>
+      <form onsubmit="saveNewsItem(event)">
+        <div class="form-group" id="newsIconGroup"><label>ไอคอน / อีโมจิประจำกิจกรรม</label><input type="text" id="newsIconInput" value="📸" placeholder="เช่น 📸, 🌱, 🏆"></div>
+        <div class="form-group">
+          <label>หัวข้อ / ชื่อรายการ</label>
+          <input type="text" id="newsTitleInput" required placeholder="กรอกหัวข้อ...">
+        </div>
+        <div class="form-group">
+          <label id="newsMetaLabel">วันที่ / ช่วงเวลา</label>
+          <input type="text" id="newsMetaInput" placeholder="เช่น 24 ธันวาคม 2569">
+        </div>
+        <div class="form-group">
+          <label>รายละเอียด</label>
+          <textarea id="newsDetailInput" rows="3" style="width:100%; padding:0.65rem 0.85rem; border:1px solid var(--border); border-radius:8px; font-size:0.95rem;" placeholder="กรอกรายละเอียด..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+          <button type="button" class="blue-btn" style="background:#94a3b8;" onclick="closeNewsModal()">ยกเลิก</button>
+          <button type="submit" class="blue-btn">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer><p>© 2026 โรงเรียนบ้านบันนังดามา</p></footer>
+  <div id="notice" class="notice" onclick="this.classList.remove('show')"></div>
+  <script src="script.js"></script>
+</body>
+</html>

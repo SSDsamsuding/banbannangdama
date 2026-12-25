@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ข้อมูลนักเรียน | โรงเรียนบ้านบันนังดามา</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .data-table th, .data-table td {
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.65rem;
+      vertical-align: middle;
+    }
+    .sub-th {
+      background: #dbeafe !important;
+      color: #1e3a8a !important;
+      font-size: 0.85rem;
+    }
+    .total-col {
+      background: #f0fdf4;
+      font-weight: 700;
+      color: #166534;
+    }
+    .modal-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .modal-section-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .modal-section-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .modal-summary-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">
+      <div class="logo"><img src="images/school-logo.svg" alt="โลโก้โรงเรียนบ้านบันนังดามา"></div>
+      <div>
+        <h1>โรงเรียนบ้านบันนังดามา</h1>
+        <p>ข้อมูลจำนวนนักเรียนและสถิติการมาเรียนรายห้องเรียน</p>
+      </div>
+    </a>
+    <a href="index.html" class="blue-btn">← กลับหน้าแรก</a>
+  </header>
+
+  <nav id="mainNav">
+    <a href="index.html">หน้าแรก</a>
+    <a href="about.html">เกี่ยวกับโรงเรียน</a>
+    <a href="people.html">บุคลากร</a>
+    <a href="students.html" class="active">ข้อมูลนักเรียน</a>
+    <a href="systems.html">ระบบรายงานออนไลน์</a>
+  </nav>
+
+  <main>
+    <div class="search-panel">
+      <div class="search-input-wrap">
+        <input type="search" id="studentSearchInput" placeholder="🔍 ค้นหาระดับชั้น (เช่น อนุบาล 2, ป.1, ประถมศึกษาปีที่ 6)..." oninput="renderStudentsTable()">
+      </div>
+      <div class="filter-pills" id="studentFilterPills">
+        <button type="button" class="filter-pill active" onclick="filterStudentsGroup('all', this)">ทั้งหมด (18 ห้อง)</button>
+        <button type="button" class="filter-pill" onclick="filterStudentsGroup('kindergarten', this)">ระดับอนุบาล</button>
+        <button type="button" class="filter-pill" onclick="filterStudentsGroup('primary', this)">ระดับประถมศึกษา</button>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">STUDENT STATISTICS</span>
+          <h2 id="attendanceDateHeading">สถิติการมาเรียนประจำวันที่ 24 ธันวาคม 2569</h2>
+        </div>
+        <button class="blue-btn" style="background: #64748b;" onclick="resetDefaultData()">รีเซ็ตค่าเริ่มต้น</button>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="text-center" style="width: 65px;">ลำดับ</th>
+              <th rowspan="2" style="min-width: 170px;">ระดับชั้น / ห้องเรียน</th>
+              <th colspan="2" class="text-center">จำนวนนักเรียนเต็ม (คน)</th>
+              <th colspan="2" class="text-center">มาเรียนวันนี้ (คน)</th>
+              <th rowspan="2" class="text-center" style="min-width: 85px;">รวม<br><small style="font-weight:500;">(มาเรียน)</small></th>
+              <th rowspan="2" class="text-center" style="min-width: 105px;">ร้อยละการมาเรียน</th>
+              <th rowspan="2" class="text-center" style="width: 90px;">จัดการ</th>
+            </tr>
+            <tr>
+              <th class="text-center sub-th" style="width: 75px;">ชาย</th>
+              <th class="text-center sub-th" style="width: 75px;">หญิง</th>
+              <th class="text-center sub-th" style="width: 75px;">ชาย</th>
+              <th class="text-center sub-th" style="width: 75px;">หญิง</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody"></tbody>
+          <tfoot id="studentTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>แก้ไขจำนวนนักเรียน: <span id="editLevelName" style="color: var(--primary);"></span></h3>
+        <button class="close-modal" onclick="closeEditModal()">×</button>
+      </div>
+      <form onsubmit="saveEditedRow(event)">
+        <input type="hidden" id="editIndex">
+
+        <div class="modal-section-box">
+          <div class="modal-section-title">จำนวนนักเรียนเต็ม (คน)</div>
+          <div class="modal-grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>ชาย (คน)</label>
+              <input type="number" id="editFullMaleInput" min="0" required oninput="updateEditModalPreview()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>หญิง (คน)</label>
+              <input type="number" id="editFullFemaleInput" min="0" required oninput="updateEditModalPreview()">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section-box">
+          <div class="modal-section-title">มาเรียนวันนี้ (คน)</div>
+          <div class="modal-grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>ชาย (คน)</label>
+              <input type="number" id="editPresentMaleInput" min="0" required oninput="updateEditModalPreview()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>หญิง (คน)</label>
+              <input type="number" id="editPresentFemaleInput" min="0" required oninput="updateEditModalPreview()">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-summary-bar" id="editModalSummary">
+          <span>ยอดเต็มรวม: <strong>0</strong> คน</span>
+          <span>รวมมาเรียน: <strong>0</strong> คน</span>
+          <span>ร้อยละ: <strong>0.00%</strong></span>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+          <button type="button" class="blue-btn" style="background: #94a3b8;" onclick="closeEditModal()">ยกเลิก</button>
+          <button type="submit" class="blue-btn">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 โรงเรียนบ้านบันนังดามา | School Information Center</p>
+  </footer>
+
+  <div id="notice" class="notice" onclick="this.classList.remove('show')"></div>
+  <script src="script.js"></script>
+</body>
+</html>
