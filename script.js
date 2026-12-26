@@ -1,6 +1,6 @@
 
 const CLOUD_SYNC_CONFIG = {
-  endpointUrl: "", //(https://script.google.com/macros/s/AKfycbztGXKn2_6duVYnAAhKDFBizMnbJfX7nP1iMqXx-at-A6xGIjlAfKQh0_LyfR3v8TsI9Q/exec)
+  endpointUrl: "(https://script.google.com/macros/s/AKfycbztGXKn2_6duVYnAAhKDFBizMnbJfX7nP1iMqXx-at-A6xGIjlAfKQh0_LyfR3v8TsI9Q/exec)",
   pollIntervalMs: 10000 // ดึงข้อมูลอัปเดตทุก 10 วินาที
 };
 
