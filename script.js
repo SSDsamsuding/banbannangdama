@@ -1,4 +1,142 @@
 
+const CLOUD_SYNC_CONFIG = {
+  endpointUrl: "", //(https://script.google.com/macros/s/AKfycbw-BjnhNEpyo0UMGdC2SBxxrOjfiOicSHgQ6YagV9NcW26ZgIfyj18kWL5GbN6T-jBN4Q/exec)
+  pollIntervalMs: 10000 // ดึงข้อมูลอัปเดตทุก 10 วินาที
+};
+
+const CLOUD_CACHE_KEY = "bbd_cloud_store_cache_v1";
+let cloudSyncTimer = null;
+let cloudSyncInFlight = false;
+let lastCloudSnapshot = "";
+
+function isCloudSyncEnabled() {
+  return typeof CLOUD_SYNC_CONFIG.endpointUrl === "string" &&
+    /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(CLOUD_SYNC_CONFIG.endpointUrl.trim());
+}
+
+function loadCloudCacheIntoLocal_() {
+  try {
+    const raw = localStorage.getItem(CLOUD_CACHE_KEY);
+    if (!raw) return;
+    const store = JSON.parse(raw);
+    if (store && typeof store === "object") {
+      Object.keys(store).forEach((k) => {
+        localStorage.setItem(k, JSON.stringify(store[k]));
+      });
+    }
+  } catch (e) {}
+}
+
+function fetchCloudStoreJsonp_() {
+  return new Promise((resolve, reject) => {
+    const cbName = "bbdCloudCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    const script = document.createElement("script");
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error("Cloud sync timeout"));
+    }, 8000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+
+    const sep = CLOUD_SYNC_CONFIG.endpointUrl.includes("?") ? "&" : "?";
+    script.src = `${CLOUD_SYNC_CONFIG.endpointUrl.trim()}${sep}callback=${cbName}&_t=${Date.now()}`;
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Cloud sync script load failed"));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+function rerenderAllViewsFromCloud_() {
+  if (typeof renderDashboard === "function") renderDashboard();
+  if (typeof renderAttendanceChart === "function") renderAttendanceChart();
+  if (typeof renderSystemsGrid === "function") renderSystemsGrid();
+  if (typeof renderStudentsTable === "function") renderStudentsTable();
+  if (typeof renderTeachers30Grid === "function") renderTeachers30Grid();
+  if (typeof initSystemsPage === "function" && document.getElementById("systemModuleWorkspace")) {
+    renderSystemWorkspace();
+  }
+  const cat = document.body && document.body.dataset ? document.body.dataset.newsCategory : "";
+  if (cat && typeof renderNewsCategoryList === "function") {
+    renderNewsCategoryList(cat);
+  }
+}
+
+async function pullCloudStoreNow(forceRender = false) {
+  if (!isCloudSyncEnabled() || cloudSyncInFlight) return;
+  cloudSyncInFlight = true;
+  try {
+    const res = await fetchCloudStoreJsonp_();
+    if (!res || !res.ok || !res.store) return;
+    const snapshot = JSON.stringify(res.store);
+    localStorage.setItem(CLOUD_CACHE_KEY, snapshot);
+
+    Object.keys(res.store).forEach((k) => {
+      localStorage.setItem(k, JSON.stringify(res.store[k]));
+    });
+
+    if (forceRender || snapshot !== lastCloudSnapshot) {
+      lastCloudSnapshot = snapshot;
+      rerenderAllViewsFromCloud_();
+    }
+  } catch (e) {
+    // เงียบไว้หากเครือข่ายชั่วคราว ยังใช้งานข้อมูลล่าสุดในเครื่องได้
+  } finally {
+    cloudSyncInFlight = false;
+  }
+}
+
+async function pushStoreKeyToCloud(key, value) {
+  if (!isCloudSyncEnabled()) return;
+  try {
+    await fetch(CLOUD_SYNC_CONFIG.endpointUrl.trim(), {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ key, value })
+    });
+    setTimeout(() => pullCloudStoreNow(false), 1200);
+  } catch (e) {}
+}
+
+function updateSyncStatusBadge_() {
+  const statusEl = document.querySelector(".status");
+  if (!statusEl) return;
+  if (isCloudSyncEnabled()) {
+    statusEl.textContent = "● ซิงก์ออนไลน์ (Google Sheets)";
+  } else {
+    statusEl.textContent = "● โหมดเครื่องนี้ (ยังไม่ได้เชื่อม Sheets)";
+  }
+}
+
+function startCloudSyncLoop() {
+  loadCloudCacheIntoLocal_();
+  updateSyncStatusBadge_();
+  if (!isCloudSyncEnabled()) return;
+  pullCloudStoreNow(true);
+  if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+  cloudSyncTimer = setInterval(() => {
+    if (!document.hidden) pullCloudStoreNow(false);
+  }, CLOUD_SYNC_CONFIG.pollIntervalMs);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pullCloudStoreNow(false);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", startCloudSyncLoop);
+
+
 function formatThaiDateToday() {
   const now = new Date();
   const thaiMonths = [
@@ -1558,3 +1696,30 @@ document.addEventListener("DOMContentLoaded", () => {
     renderNewsCategoryList(cat);
   }
 });
+
+
+(function installCloudStorageHook() {
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  const trackedKeys = new Set([
+    "bbd_students_v1",
+    "bbd_system_links_v1",
+    "bbd_teachers_30_v1",
+    "bbd_projects_v1",
+    "bbd_care_v1",
+    "bbd_plc_v1",
+    "bbd_accident_v1",
+    "bbd_qa_v1",
+    "bbd_news_portal_v1"
+  ]);
+
+  localStorage.setItem = function(key, val) {
+    origSetItem(key, val);
+    if (trackedKeys.has(key) && typeof pushStoreKeyToCloud === "function") {
+      try {
+        pushStoreKeyToCloud(key, JSON.parse(val));
+      } catch (e) {
+        pushStoreKeyToCloud(key, val);
+      }
+    }
+  };
+})();
